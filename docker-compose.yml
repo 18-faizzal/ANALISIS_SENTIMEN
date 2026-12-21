@@ -1,0 +1,29 @@
+services:
+  model-service:
+    build:
+      context: .
+      dockerfile: model/Dockerfile
+    ports:
+      - "8001:8001"
+
+  backend-api:
+    build:
+      context: .
+      dockerfile: app/backend/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - MODEL_SERVICE_URL=http://model-service:8001/predict
+    depends_on:
+      - model-service
+
+  frontend:
+    build:
+      context: .
+      dockerfile: app/frontend/Dockerfile
+    ports:
+      - "8501:8501"
+    environment:
+      - BACKEND_URL=http://backend-api:8000/analyze
+    depends_on:
+      - backend-api
